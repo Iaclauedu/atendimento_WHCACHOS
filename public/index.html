@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wh_Cachos - Portal de Atendimento Kanban</title>
+  <!-- Google Fonts: Playfair Display (Serif) & Inter (Sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Lucide Icons for beautiful design -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient background shapes for premium look -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="main-header">
+      <div class="logo-area">
+        <div class="logo-icon">✨</div>
+        <div class="brand-text">
+          <h1>Wh_Cachos</h1>
+          <span class="sub-brand">Portal de Atendimento</span>
+        </div>
+      </div>
+
+      <div class="status-panel">
+        <div id="connection-badge" class="badge badge-loading">
+          <span class="badge-dot"></span>
+          <span id="connection-text">Verificando banco de dados...</span>
+        </div>
+        <button id="btn-new-ticket" class="btn btn-primary">
+          <i data-lucide="plus-circle"></i> Novo Atendimento
+        </button>
+      </div>
+    </header>
+
+    <!-- Overview Statistics -->
+    <section class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-icon icon-queue"><i data-lucide="users"></i></div>
+        <div class="stat-info">
+          <span class="stat-label">Aguardando</span>
+          <h3 id="stat-count-human">0</h3>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-active"><i data-lucide="scissors"></i></div>
+        <div class="stat-info">
+          <span class="stat-label">Sendo Atendidos</span>
+          <h3 id="stat-count-active">0</h3>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-done"><i data-lucide="check-circle-2"></i></div>
+        <div class="stat-info">
+          <span class="stat-label">Finalizados</span>
+          <h3 id="stat-count-done">0</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo Banner (Conditional) -->
+    <div id="demo-banner" class="demo-banner hidden">
+      <div class="banner-content">
+        <i data-lucide="alert-triangle"></i>
+        <span>
+          <strong>Modo de Demonstração Ativo:</strong> As credenciais do Supabase não foram configuradas no arquivo <code>.env</code>. Os dados estão sendo salvos localmente na memória do servidor.
+        </span>
+      </div>
+    </div>
+
+    <!-- Kanban Board -->
+    <main class="kanban-board">
+      <!-- Column 1: Atendimento Humano -->
+      <div class="kanban-column" id="col-atendimento-humano" data-status="atendimento_humano">
+        <div class="column-header">
+          <div class="title-with-count">
+            <span class="column-dot dot-queue"></span>
+            <h2>Atendimento Humano</h2>
+            <span class="column-count" id="count-human">0</span>
+          </div>
+          <span class="column-subtitle">Fila de espera para triagem</span>
+        </div>
+        <div class="column-cards-container" id="cards-atendimento-humano">
+          <!-- Cards injected dynamically here -->
+        </div>
+      </div>
+
+      <!-- Column 2: Sendo Atendido -->
+      <div class="kanban-column" id="col-sendo-atendido" data-status="sendo_atendido">
+        <div class="column-header">
+          <div class="title-with-count">
+            <span class="column-dot dot-active"></span>
+            <h2>Sendo Atendido</h2>
+            <span class="column-count" id="count-active">0</span>
+          </div>
+          <span class="column-subtitle">Serviço/consultoria em andamento</span>
+        </div>
+        <div class="column-cards-container" id="cards-sendo-atendido">
+          <!-- Cards injected dynamically here -->
+        </div>
+      </div>
+
+      <!-- Column 3: Finalizado -->
+      <div class="kanban-column" id="col-finalizado" data-status="finalizado">
+        <div class="column-header">
+          <div class="title-with-count">
+            <span class="column-dot dot-done"></span>
+            <h2>Finalizado</h2>
+            <span class="column-count" id="count-done">0</span>
+          </div>
+          <span class="column-subtitle">Atendimento concluído com sucesso</span>
+        </div>
+        <div class="column-cards-container" id="cards-finalizado">
+          <!-- Cards injected dynamically here -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal for New Ticket -->
+  <div id="modal-ticket" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Solicitar Novo Atendimento</h2>
+        <button id="btn-close-modal" class="btn-close">&times;</button>
+      </div>
+      <form id="form-new-ticket">
+        <div class="form-group">
+          <label for="client_name">Nome do Cliente *</label>
+          <input type="text" id="client_name" name="client_name" placeholder="Ex: Ana Maria Silva" required>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Telefone / WhatsApp</label>
+          <input type="text" id="phone" name="phone" placeholder="Ex: (11) 99999-8888">
+        </div>
+
+        <div class="form-group">
+          <label for="service_type">Procedimento / Serviço Desejado *</label>
+          <select id="service_type" name="service_type" required>
+            <option value="" disabled selected>Selecione um serviço...</option>
+            <option value="Transição Capilar & Consultoria">Transição Capilar & Consultoria</option>
+            <option value="Corte a Seco e Higienização">Corte a Seco e Higienização</option>
+            <option value="Fitagem Profunda e Secagem com Difusor">Fitagem Profunda e Secagem com Difusor</option>
+            <option value="Tratamento Cronograma Capilar (Hidratação)">Tratamento Cronograma Capilar (Hidratação)</option>
+            <option value="Nutrição Intensa com Óleos Vegetais">Nutrição Intensa com Óleos Vegetais</option>
+            <option value="Reconstrução e Definição de Cachos">Reconstrução e Definição de Cachos</option>
+            <option value="Outro Atendimento / Dúvida Geral">Outro Atendimento / Dúvida Geral</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-ticket" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Inserir na Fila</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Inicializar os ícones do Lucide
+    lucide.createIcons();
+  </script>
+  <script src="main.js"></script>
+</body>
+</html>

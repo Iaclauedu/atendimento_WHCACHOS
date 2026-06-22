@@ -1,0 +1,18 @@
+# Ignorar dependências do Node.js/Bun
+node_modules/
+.bun/
+
+# Ignorar arquivo de credenciais sensíveis (Supabase keys)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Arquivos temporários e logs do sistema/ide
+.gemini/
+brain/
+scratch/
+*.log
+.DS_Store
+Thumbs.db
